@@ -2,6 +2,7 @@
 
 
 import sys
+import matplotlib.pyplot as plt
 
 from NES import CorrNES
 
@@ -11,7 +12,7 @@ def main(args):
     warm_up = int(args[3])
     n = int(args[4])
     J = int(args[5])
-    arr_rate = int(args[6])
+    arr_rate = float(args[6])
     avg_service = float(args[7])
     
     # variate_test(trace)
@@ -19,9 +20,12 @@ def main(args):
     # Create Elevator NES object
     c_j, s_squared, ti = CorrNES(a_trace, s_trace, warm_up, n, J, arr_rate, avg_service)
     
-    print(f"OUTPUT traffic intensity {ti:8f}")
+    print(f"OUTPUT traffic intensity {ti:.8f}")
     for i in range(len(c_j)):
-        print(f"OUTPUT c_{i+1} {c_j[i]/s_squared:5f}")
+        print(f"OUTPUT c_{i+1} {c_j[i]/s_squared:.8f}")
+    
+    plt.scatter([i for i in range(1, J+1)], c_j)
+    plt.show()
 
 
 if __name__ == "__main__":

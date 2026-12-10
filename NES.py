@@ -55,12 +55,11 @@ def CorrNES(a_trace, s_trace, W, n, J, lam, v):
     d_bar = 0
     s_bar = 0
     s_squared = 0
-    c_j = []
     d_vals = []
     
     # "Priming the pump"
     firstArrival = Event(EventType.JOB_ARRIVAL)
-    firstArrival.at = Exponential(1/lam, u_a)
+    firstArrival.at = Exponential(1.0/lam, u_a)
     firstArrival.service = Exponential(v, u_s)
     hq.heappush(eventList, (firstArrival.at, next(counter), firstArrival))
     
@@ -87,24 +86,27 @@ def CorrNES(a_trace, s_trace, W, n, J, lam, v):
             
             if t > W:
                 i += 1
-                s_squared = s_squared + ((i-1)/i) * (event.delay - d_bar)**2
-                d_bar = d_bar + (1/i) * (event.delay - d_bar)
-                s_bar = s_bar + (1/i) * (event.service - s_bar)
+                d = event.delay - d_bar
+                s_squared += ((i-1)/i) * (d**2)
+                d_bar += (d/i)
+                s_bar += (1/i) * (event.service - s_bar)
                 d_vals.append(event.delay)
 
         if not inService and jobQueue:
             event = jobQueue.popleft()
-            event.delay = t - event.at + event.service
+            event.delay = t - event.at
             event.at = t + event.service
             event.type = EventType.JOB_COMPLETE
-            eventList.append(event)
+            hq.heappush(eventList, (event.at, next(counter), event))
             inService = True
 
+    # print(f"i = {i}, n = {n}")
     ti = (s_bar*n) / a_n
+    c_j = []
     for j in range(1, J+1):
         cSum = 0
         for k in range(n-j):
             cSum += d_vals[k]*d_vals[k+j]
-        c_j.append((1/(n-j))*cSum - d_bar**2)
+        c_j.append((cSum/(n-j)) - d_bar**2)
         
-    return c_j, s_squared, ti
+    return c_j, s_squared/i, ti
