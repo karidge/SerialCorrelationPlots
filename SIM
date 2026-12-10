@@ -6,8 +6,8 @@ import sys
 from NES import CorrNES
 
 def main(args):
-    u_a = args[1]
-    u_s = args[2]
+    a_trace = args[1]
+    s_trace = args[2]
     warm_up = int(args[3])
     n = int(args[4])
     J = int(args[5])
@@ -17,14 +17,11 @@ def main(args):
     # variate_test(trace)
     
     # Create Elevator NES object
-    _nes = CorrNES(FLOORS, ELEVATORS, trace, DAYS)
+    c_j, s_squared, ti = CorrNES(a_trace, s_trace, warm_up, n, J, arr_rate, avg_service)
     
-    STOPS, MAXQ, AVGDELAY, STDDELAY = _nes.NES_Main()
-    
-    print(f"OUTPUT stops    {STOPS:5f}")
-    print(f"OUTPUT maxQ     {MAXQ:5f}")
-    print(f"OUTPUT avgDelay {AVGDELAY:5f}")
-    print(f"OUTPUT stdDelay {STDDELAY:5f}")
+    print(f"OUTPUT traffic intensity {ti:8f}")
+    for i in range(len(c_j)):
+        print(f"OUTPUT c_{i+1} {c_j[i]/s_squared:5f}")
 
 
 if __name__ == "__main__":

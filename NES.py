@@ -3,70 +3,20 @@ import itertools
 import heapq as hq
 from collections import deque
 from enum import Enum, auto
+import math
 
 # Define Event data type
 class EventType(Enum):
-    ARRIVAL = auto()
+    JOB_ARRIVAL = auto()
     PROCESS_START = auto()
-    PROCESS_END = auto()
+    JOB_COMPLETE = auto()
 class Event:
     def __init__(self, type):
         self.type = type
         self.at = 0
         self.service = 0
+        self.delay = 0
         
-
-
-def CorrNES(nfloor, nelev, tfile, ndays):
-    nfloors = nfloor
-    nelevs = nelev
-    ndays = ndays
-    counter = itertools.count()
-    
-    try:
-        trace = open(tfile, 'r')
-    except FileNotFoundError:
-        # print(f"Error: The trace file at {tfile} was not found.")
-        sys.exit(1)
-    
-    eventList = []
-    t = 0
-    
-    
-    # SSQ specific state
-    peopleQueue = deque()
-
-    # For Reporting
-    i = 0
-    
-    # "Priming the pump"
-    firstArrival = Event(EventType.GROUP_ARRIVAL)
-    firstArrival.at = trunc_Exponential(10, 2, 90, trace)
-    firstArrival.service = trunc_Geometric(0.65, 1, 8, trace)
-    hq.heappush(eventList, (firstArrival.at, next(counter), firstArrival))
-    
-    while (len(eventList) > 0) :
-        _, _, event = hq.heappop(eventList)
-        t = event.at
-        
-        # PROCESS EVENT (ARRIVAL)
-        if event.type == EventType.ARRIVAL:
-            
-
-        # PROCESS EVENT (PROCESS_START)
-        elif event.type == EventType.PROCESS_START:
-            
-        
-        # PROCESS EVENT (PROCESS_END)
-        elif event.type == EventType.PROCESS_END:
-            
-
-
-
-    
-
-return 
-
 
 def Exponential(mu, u_trace):
     try:
@@ -77,3 +27,84 @@ def Exponential(mu, u_trace):
         # print(f"Error: Could not convert string to float or EOF reached.")
         sys.exit(1)
     return -mu * math.log(1 - u_val)
+
+
+def CorrNES(a_trace, s_trace, W, n, J, lam, v):
+    counter = itertools.count()
+    
+    try:
+        u_a = open(a_trace, 'r')
+    except FileNotFoundError:
+        # print(f"Error: The trace file at {a_trace} was not found.")
+        sys.exit(1)
+    try:
+        u_s = open(s_trace, 'r')
+    except FileNotFoundError:
+        # print(f"Error: The trace file at {s_trace} was not found.")
+        sys.exit(1)
+    
+    eventList = []
+    t = 0
+    inService = False
+    
+    # SSQ specific state
+    jobQueue = deque()
+
+    # For Reporting
+    i = 0
+    d_bar = 0
+    s_bar = 0
+    s_squared = 0
+    c_j = []
+    d_vals = []
+    
+    # "Priming the pump"
+    firstArrival = Event(EventType.JOB_ARRIVAL)
+    firstArrival.at = Exponential(1/lam, u_a)
+    firstArrival.service = Exponential(v, u_s)
+    hq.heappush(eventList, (firstArrival.at, next(counter), firstArrival))
+    
+    while (len(eventList) > 0) :
+        _, _, event = hq.heappop(eventList)
+        t = event.at
+        
+        # PROCESS EVENT (JOB_ARRIVAL)
+        if event.type == EventType.JOB_ARRIVAL:
+            jobQueue.append(event)
+
+            if i + len(jobQueue) < n:
+                nextArrival = Event(EventType.JOB_ARRIVAL)
+                nextArrival.at = t + Exponential(1/lam, u_a)
+                nextArrival.service = Exponential(v, u_s)
+                hq.heappush(eventList, (nextArrival.at, next(counter), nextArrival))
+            else:
+                a_n = t
+            
+        
+        # PROCESS EVENT (JOB_COMPLETE)
+        elif event.type == EventType.JOB_COMPLETE:
+            inService = False
+            
+            if t > W:
+                i += 1
+                s_squared = s_squared + ((i-1)/i) * (event.delay - d_bar)**2
+                d_bar = d_bar + (1/i) * (event.delay - d_bar)
+                s_bar = s_bar + (1/i) * (event.service - s_bar)
+                d_vals.append(event.delay)
+
+        if not inService and jobQueue:
+            event = jobQueue.popleft()
+            event.delay = t - event.at + event.service
+            event.at = t + event.service
+            event.type = EventType.JOB_COMPLETE
+            eventList.append(event)
+            inService = True
+
+    ti = (s_bar*n) / a_n
+    for j in range(1, J+1):
+        cSum = 0
+        for k in range(n-j):
+            cSum += d_vals[k]*d_vals[k+j]
+        c_j.append((1/(n-j))*cSum - d_bar**2)
+        
+    return c_j, s_squared, ti
