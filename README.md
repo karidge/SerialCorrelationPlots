@@ -1,7 +1,7 @@
 
 # Deliverables
 ## (a) 
-Given the M/M/1 SSQ constraints of a job arrival rate of 2 and a traffic intensity of 0.8, I would skip about 50 data points between job delays to be reasonably sure my data is serially uncorrelated.
+Given the M/M/1 SSQ constraints of a job arrival rate of 2 and a traffic intensity of 0.8, I would skip about 55 data points between job delays to be reasonably sure my data is serially uncorrelated.
 
 
 ## (b) 
