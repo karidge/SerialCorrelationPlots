@@ -101,12 +101,13 @@ def CorrNES(a_trace, s_trace, W, n, J, lam, v):
             inService = True
 
     # print(f"i = {i}, n = {n}")
+    s_squared /= i
     ti = (s_bar*n) / a_n
     c_j = []
     for j in range(1, J+1):
         cSum = 0
         for k in range(n-j):
             cSum += d_vals[k]*d_vals[k+j]
-        c_j.append((cSum/(n-j)) - d_bar**2)
+        c_j.append(((cSum/(n-j)) - d_bar**2)/s_squared)
         
-    return c_j, s_squared/i, ti
+    return c_j, ti
