@@ -8,7 +8,6 @@ import math
 # Define Event data type
 class EventType(Enum):
     JOB_ARRIVAL = auto()
-    PROCESS_START = auto()
     JOB_COMPLETE = auto()
 class Event:
     def __init__(self, type):
@@ -84,13 +83,13 @@ def CorrNES(a_trace, s_trace, W, n, J, lam, v):
         elif event.type == EventType.JOB_COMPLETE:
             inService = False
             
-            if t > W:
-                i += 1
-                d = event.delay - d_bar
-                s_squared += ((i-1)/i) * (d**2)
-                d_bar += (d/i)
-                s_bar += (1/i) * (event.service - s_bar)
-                d_vals.append(event.delay)
+            # if t > W:
+            #     i += 1
+            #     d = event.delay - d_bar
+            #     s_squared += ((i-1)/i) * (d**2)
+            #     d_bar += (d/i)
+            #     s_bar += (1/i) * (event.service - s_bar)
+            #     d_vals.append(event.delay)
 
         if not inService and jobQueue:
             event = jobQueue.popleft()
@@ -99,10 +98,19 @@ def CorrNES(a_trace, s_trace, W, n, J, lam, v):
             event.type = EventType.JOB_COMPLETE
             hq.heappush(eventList, (event.at, next(counter), event))
             inService = True
+            
+            if t > W:
+                i += 1
+                d = event.delay - d_bar
+                s_squared += ((i-1)/i) * (d**2)
+                d_bar += (d/i)
+                s_bar += (1/i) * (event.service - s_bar)
+                d_vals.append(event.delay)
 
     # print(f"i = {i}, n = {n}")
+    # print(f"{d_vals[3600:]}")
     s_squared /= i
-    ti = (s_bar*n) / a_n
+    ti = (s_bar*n) / (a_n-W)
     c_j = []
     for j in range(1, J+1):
         cSum = 0
