@@ -2,7 +2,7 @@
 
 
 import sys
-import matplotlib.pyplot as plt
+# import matplotlib.pyplot as plt
 
 from NES import CorrNES
 
@@ -24,15 +24,16 @@ def main(args):
     for i in range(len(c_j)):
         print(f"OUTPUT c_{i+1} {c_j[i]:.8e}")
     
-    c_j = [1.0] + c_j
-    plt.scatter([i for i in range(0, J+1)], c_j)
-    plt.plot([0, J], [0, 0], color='black', linewidth=1)
-    plt.ylim(top=1.1)
-    plt.xlabel('j')
-    plt.ylabel('$r_j$')
-    plt.title(f'Sample Delay Autocorrelation ($\lambda={arr_rate}$, ti = {ti:.2f})')
-    plt.show()
-    plt.savefig('sample_delay_autocor.png')
+    # Code for plotting sample delay autocorrelation graph
+    # c_j = [1.0] + c_j
+    # plt.scatter([i for i in range(0, J+1)], c_j)
+    # plt.plot([0, J], [0, 0], color='black', linewidth=1)
+    # plt.ylim(top=1.1)
+    # plt.xlabel('j')
+    # plt.ylabel('$r_j$')
+    # plt.title(f'Sample Delay Autocorrelation ($\lambda={arr_rate}$, ti = {ti:.2f})')
+    # plt.show()
+    # plt.savefig('sample_delay_autocor.png')
 
 
 if __name__ == "__main__":
