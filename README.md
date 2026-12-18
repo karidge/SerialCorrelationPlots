@@ -1,11 +1,13 @@
 
 # Deliverables
 ## (a) 
-Given the M/M/1 SSQ constraints of a job arrival rate of 2 and a traffic intensity of 0.8, I would skip about 55 data points between job delays to be reasonably sure my data is serially uncorrelated.
+Given the M/M/1 SSQ constraints of a job arrival rate of 2 and a traffic intensity of 0.8, I would skip about 65 data points between job delays to be reasonably sure my data is serially uncorrelated.
 
 
 ## (b) 
 See sample_delay_autocor.png
+This was created with the following command:
+```./SIM <(/SIMGRADING/Random 123) <(/SIMGRADING/Random 456) 40 4000 100 2 0.4```
 
 
 ## (c) 
