@@ -70,7 +70,7 @@ def CorrNES(a_trace, s_trace, W, n, J, lam, v):
         if event.type == EventType.JOB_ARRIVAL:
             jobQueue.append(event)
 
-            if i + len(jobQueue) < n:
+            if i + len(jobQueue) < n+J:
                 nextArrival = Event(EventType.JOB_ARRIVAL)
                 nextArrival.at = t + Exponential(1/lam, u_a)
                 nextArrival.service = Exponential(v, u_s)
@@ -82,14 +82,6 @@ def CorrNES(a_trace, s_trace, W, n, J, lam, v):
         # PROCESS EVENT (JOB_COMPLETE)
         elif event.type == EventType.JOB_COMPLETE:
             inService = False
-            
-            # if t > W:
-            #     i += 1
-            #     d = event.delay - d_bar
-            #     s_squared += ((i-1)/i) * (d**2)
-            #     d_bar += (d/i)
-            #     s_bar += (1/i) * (event.service - s_bar)
-            #     d_vals.append(event.delay)
 
         if not inService and jobQueue:
             event = jobQueue.popleft()
@@ -110,7 +102,7 @@ def CorrNES(a_trace, s_trace, W, n, J, lam, v):
     # print(f"i = {i}, n = {n}")
     # print(f"{d_vals[3600:]}")
     s_squared /= i
-    ti = (s_bar*n) / (a_n-W)
+    ti = (s_bar*i) / (a_n-W)
     c_j = []
     for j in range(1, J+1):
         cSum = 0
