@@ -15,6 +15,7 @@ class Event:
         self.at = 0
         self.service = 0
         self.delay = 0
+        self.after_W = False
         
 
 def Exponential(mu, u_trace):
@@ -46,10 +47,11 @@ def CorrNES(a_trace, s_trace, W, n, J, lam, v):
     t = 0
     inService = False
     
-    # SSQ specific state
+    # Initialize Job queue
     jobQueue = deque()
 
     # For Reporting
+    arrived_after_W = 0
     i = 0
     d_bar = 0
     s_bar = 0
@@ -68,15 +70,20 @@ def CorrNES(a_trace, s_trace, W, n, J, lam, v):
         
         # PROCESS EVENT (JOB_ARRIVAL)
         if event.type == EventType.JOB_ARRIVAL:
+            if t <= W:
+                event.after_W = False
+            else:
+                event.after_W = True
+                arrived_after_W += 1
+                a_n = t
+            
             jobQueue.append(event)
 
-            if i + len(jobQueue) < n+J:
+            if arrived_after_W < n:
                 nextArrival = Event(EventType.JOB_ARRIVAL)
                 nextArrival.at = t + Exponential(1/lam, u_a)
                 nextArrival.service = Exponential(v, u_s)
                 hq.heappush(eventList, (nextArrival.at, next(counter), nextArrival))
-            else:
-                a_n = t
             
         
         # PROCESS EVENT (JOB_COMPLETE)
@@ -91,7 +98,7 @@ def CorrNES(a_trace, s_trace, W, n, J, lam, v):
             hq.heappush(eventList, (event.at, next(counter), event))
             inService = True
             
-            if t > W:
+            if event.after_W:
                 i += 1
                 d = event.delay - d_bar
                 s_squared += ((i-1)/i) * (d**2)
